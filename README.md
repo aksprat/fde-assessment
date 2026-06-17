@@ -4,7 +4,7 @@ A runnable eval harness that compares open-weight models on a real classificatio
 workload (GitHub issue triage for [`digitalocean/doctl`](https://github.com/digitalocean/doctl))
 on **DigitalOcean Serverless Inference**, and recommends what to run in production.
 
-**Live app:** _<!-- TODO: App Platform URL after deploy -->_
+**Live app:** **https://doctl-model-eval-jxspi.ondigitalocean.app**
 &nbsp; · &nbsp; Built for the DigitalOcean FDE exercise.
 
 This README is a companion to the work, weighted toward reasoning and conclusions.
