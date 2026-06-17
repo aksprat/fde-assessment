@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+*.log
+.claude/
+DigitalOcean FDE Evaluation Exercise.pdf
+# Keep the frozen corpus, gold set, and persisted run artifacts tracked --
+# they are deliverables ("your labeled dataset and any persisted eval results").

@@ -1,0 +1,30 @@
+# DigitalOcean App Platform spec. Deploy with:
+#   doctl apps create --spec .do/app.yaml
+# (or point a new App Platform app at this repo in the console; it auto-detects the
+# Dockerfile). Set SI_API_KEY as an encrypted env var in the console or via
+#   doctl apps update <app-id> --spec .do/app.yaml   after filling the value below.
+name: doctl-model-eval
+region: nyc
+services:
+  - name: eval-ui
+    dockerfile_path: Dockerfile
+    source_dir: /
+    github:
+      repo: aksprat/fde-assessment
+      branch: main
+      deploy_on_push: true
+    http_port: 8080
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check:
+      http_path: /_stcore/health
+    envs:
+      # The deployed UI reads persisted artifacts and needs no key to demo. A key is
+      # only required to launch NEW comparisons from the UI. Set as a SECRET.
+      - key: SI_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: CONCURRENCY
+        scope: RUN_TIME
+        value: "8"

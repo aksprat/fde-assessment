@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+.DS_Store
+*.log
+screen_progress.log
+DigitalOcean FDE Evaluation Exercise.pdf
