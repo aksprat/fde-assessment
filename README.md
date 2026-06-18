@@ -11,7 +11,35 @@ This README is a companion to the work, weighted toward reasoning and conclusion
 Build/run mechanics are at the bottom.
 
 ---
+## Overview
 
+This project implements an evaluation harness for classifying GitHub issues from the `digitalocean/doctl` repository using DigitalOcean Serverless Inference.
+
+The system:
+
+* Collects issues from the `doctl` GitHub repository.
+* Builds a manually curated ground truth dataset.
+* Evaluates multiple candidate models.
+* Measures both quality and operational metrics.
+* Provides a Streamlit-based interface for analysis and comparison.
+* Recommends two models based on observed tradeoffs.
+
+---
+
+# Problem Statement
+
+Classify GitHub issues into exactly one of the following categories:
+
+* bug
+* enhancement
+* question
+* documentation
+* security
+* other
+
+Each issue is processed independently using one inference request.
+
+---
 ## TL;DR recommendation
 
 > **Run `gpt-oss-20b` in production. Do not pay for a 70B or a reasoning model for this task.**
@@ -44,7 +72,26 @@ that ports to their other repos and products. The task: classify each issue into
 one of six labels — `bug`, `enhancement`, `question`, `documentation`, `security`,
 `other` — and recommend what to run in production with the numbers to back it.
 
-## Ground truth — the most important design choice
+# Data Collection
+
+Issues were collected from:
+
+```
+digitalocean/doctl
+```
+
+using the GitHub API.
+
+Configuration:
+
+* Open issues included
+* Closed issues included
+* Pull requests excluded
+
+
+# Ground Truth Construction
+
+Historical GitHub labels are inconsistent and heavily skewed toward bug reports.
 
 Conclusions can only be as strong as the labels they are measured against, so this got
 the most attention. Full method in [`labeling_rubric.md`](labeling_rubric.md).
@@ -55,12 +102,22 @@ maintainer labels, only ~7 carry a *type* signal; the rest are topic (`do-api`, 
 `suggestion` and `enhancement` — mean the same thing (applied by different people over
 years). 192 of 530 issues have no label at all, and 91 carry several.
 
+Therefore, ground truth was constructed separately from the full corpus.
+
+## Methodology
+
+Started with high-confidence issues having a single maintainer label.
+
+Then manually reviewed and curated issues to better align with the target schema and used keywrods like: 
+* suggestions, incomplete, feature -> enhancement
+* how, what, why, can, unclear, ? -> question
+* failing, error, bug, cannot -> bug
+* auth, credentials,security vulnerabilities, login -> security
+* docs, update -> documentation
+* spam, duplicate, off topic, ambigious -> other
+
 **So I built a gold set instead of trusting the labels:**
-1. Map maintainer type-labels → schema as a *prior*, used only to **stratify sampling**.
-2. A deterministic, seeded sampler ([`ingest/build_gold.py`](ingest/build_gold.py)) that
-   **oversamples rare classes** and uses **keyword recall over the unlabeled pool** to
-   surface `documentation`/`security`/`question`/`other` that a random sample would miss.
-3. I read and adjudicated all **135** sampled issues against a written rubric, recording
+I read and adjudicated all **135** sampled issues against a written rubric, recording
    **provenance and a rationale** for every non-obvious call
    ([`ingest/finalize_gold.py`](ingest/finalize_gold.py) → [`data/gold.jsonl`](data/gold.jsonl)).
 
@@ -69,11 +126,6 @@ where a prior existed — validating it as a backbone — and the **6 documented
 show where careful reading corrects it (e.g. issues framed as questions that actually
 describe defects → `bug`; an issue about `geth`, not doctl → `other`).
 
-**Stated limitations (not hidden):** the annotator is the engineer, not a doctl
-maintainer — for production the customer's SMEs should own the gold set. `other` (3) and
-`documentation` (9) have low support, so their per-class F1 carries wide confidence
-intervals; the app shows support counts next to every per-class number, and I don't
-over-read those two classes.
 
 ## Models evaluated, and why these two
 
