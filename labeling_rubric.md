@@ -16,7 +16,7 @@ doctl's maintainer labels are a **weak prior, not ground truth**:
 - Two labels mean the same thing: **`suggestion` and `enhancement`** are both
   feature requests — applied by different maintainers over years.
 - **192 / 530 issues carry no label at all**, and 91 carry several.
-- Class frequencies are wildly imbalanced (`bug` 159 vs `documentation` ~3).
+- Class frequencies are wildly imbalanced (`bug` 159 vs `documentation` ~3 /`enhancement` ~2 ).
 
 So maintainer labels are used to *stratify* sampling and as a *starting prior*, but
 the gold label is assigned by applying this rubric to the issue text.
