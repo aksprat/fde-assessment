@@ -117,14 +117,8 @@ Then manually reviewed and curated issues to better align with the target schema
 * spam, duplicate, off topic, ambigious -> other
 
 **So I built a gold set instead of trusting the labels:**
-I read and adjudicated all **135** sampled issues against a written rubric, recording
-   **provenance and a rationale** for every non-obvious call
+I read and adjudicated all **135** sampled issues
    ([`ingest/finalize_gold.py`](ingest/finalize_gold.py) → [`data/gold.jsonl`](data/gold.jsonl)).
-
-**What this surfaced:** the rubric agreed with the maintainer prior **90/96 times (94%)**
-where a prior existed — validating it as a backbone — and the **6 documented overrides**
-show where careful reading corrects it (e.g. issues framed as questions that actually
-describe defects → `bug`; an issue about `geth`, not doctl → `other`).
 
 
 ## Models evaluated, and why these two
